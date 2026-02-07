@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prologis Q4 2025 - Board Strategic Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #131825;
+            --bg-card: #1a1f35;
+            --border-color: #2a3350;
+            --text-primary: #e8eaf2;
+            --text-secondary: #9ca3bc;
+            --accent-gold: #d4a574;
+            --accent-amber: #f7931e;
+            --accent-emerald: #10b981;
+            --accent-red: #ef4444;
+            --gradient-gold: linear-gradient(135deg, #d4a574 0%, #f7931e 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .dashboard-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+            position: relative;
+            overflow: hidden;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-gold);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .header-left h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            background: var(--gradient-gold);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-meta {
+            display: flex;
+            gap: 2rem;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .meta-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.25rem;
+            color: var(--accent-gold);
+        }
+
+        .meta-value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.75rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            animation: scaleIn 0.5s ease-out backwards;
+        }
+
+        .kpi-card:nth-child(1) { animation-delay: 0.1s; }
+        .kpi-card:nth-child(2) { animation-delay: 0.2s; }
+        .kpi-card:nth-child(3) { animation-delay: 0.3s; }
+        .kpi-card:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-gold);
+            box-shadow: 0 8px 32px rgba(212, 165, 116, 0.15);
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: var(--gradient-gold);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .kpi-card:hover::before {
+            opacity: 1;
+        }
+
+        .kpi-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            font-weight: 500;
+        }
+
+        .kpi-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .kpi-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.9rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .kpi-change.negative {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--accent-red);
+        }
+
+        .kpi-change.positive {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-emerald);
+        }
+
+        .kpi-change.neutral {
+            background: rgba(156, 163, 188, 0.15);
+            color: var(--text-secondary);
+        }
+
+        /* Charts Section */
+        .charts-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+
+        .chart-card:nth-child(1) { animation-delay: 0.5s; }
+        .chart-card:nth-child(2) { animation-delay: 0.6s; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chart-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Issues Panel */
+        .issues-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2.5rem;
+            animation: slideUp 0.6s ease-out backwards;
+            animation-delay: 0.7s;
+        }
+
+        .issues-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .issues-title::before {
+            content: '';
+            width: 4px;
+            height: 28px;
+            background: var(--gradient-gold);
+            border-radius: 2px;
+        }
+
+        .issues-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .issue-item {
+            padding: 1.25rem;
+            background: var(--bg-secondary);
+            border-left: 3px solid var(--accent-gold);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        .issue-item:hover {
+            transform: translateX(8px);
+            background: rgba(212, 165, 116, 0.08);
+        }
+
+        .issue-date {
+            color: var(--accent-amber);
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+
+        /* Footer */
+        .dashboard-footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: 3rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+            .header-content {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .dashboard-container {
+                padding: 1rem;
+            }
+            .header-left h1 {
+                font-size: 1.75rem;
+            }
+            .kpi-value {
+                font-size: 1.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>Prologis, Inc. (PLD)</h1>
+                    <div class="header-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Analytical Lens</span>
+                            <span class="meta-value">Board / Strategic</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Reporting Period</span>
+                            <span class="meta-value">Q4 2025</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Student ID</span>
+                            <span class="meta-value">19</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Core FFO per Share</div>
+                <div class="kpi-value">$1.44</div>
+                <div class="kpi-change negative">
+                    <span>↓</span>
+                    <span>4.0% YoY</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Portfolio Occupancy</div>
+                <div class="kpi-value">95.8%</div>
+                <div class="kpi-change negative">
+                    <span>↓</span>
+                    <span>10 bps YoY</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">2026 Development Pipeline</div>
+                <div class="kpi-value">$3.0-4.0B</div>
+                <div class="kpi-change neutral">
+                    <span>→</span>
+                    <span>47.9% Speculative</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Debt-to-EBITDA</div>
+                <div class="kpi-value">5.3x</div>
+                <div class="kpi-change neutral">
+                    <span>→</span>
+                    <span>$7.6B Liquidity</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-section">
+            <div class="chart-card">
+                <h3 class="chart-title">Core FFO per Share Trend</h3>
+                <div class="chart-container">
+                    <canvas id="ffoChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3 class="chart-title">Portfolio Occupancy Trend</h3>
+                <div class="chart-container">
+                    <canvas id="occupancyChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Strategic Issues Panel -->
+        <div class="issues-panel">
+            <h3 class="issues-title">Strategic Issues - Last 90 Days</h3>
+            <ul class="issues-list">
+                <li class="issue-item">
+                    <span class="issue-date">Jan 21, 2026:</span>
+                    Data center power pipeline expanded to 5.7 gigawatts capacity, signaling major strategic pivot toward digital infrastructure alongside traditional logistics operations.
+                </li>
+                <li class="issue-item">
+                    <span class="issue-date">Jan 21, 2026:</span>
+                    Board must approve $3.0-4.0B development starts for 2026 amid softening occupancy metrics (95.8%, down from 95.9% Q4 2024) and elevated speculative exposure (47.9%).
+                </li>
+                <li class="issue-item">
+                    <span class="issue-date">Q4 2025:</span>
+                    Geographic concentration risk: 61.7% of portfolio (803 MSF) located in U.S. markets where demand normalization is most pronounced, while Asia contributes only 1% of NOI.
+                </li>
+                <li class="issue-item">
+                    <span class="issue-date">Q4 2025:</span>
+                    Tenant retention declined to 77.7%, indicating elevated churn environment requiring enhanced leasing strategies and potential pricing concessions in competitive markets.
+                </li>
+                <li class="issue-item">
+                    <span class="issue-date">2026 Guidance:</span>
+                    $50M promote expense drag from stock compensation amortization creates non-cash headwind to Core FFO, complicating year-over-year earnings comparisons.
+                </li>
+            </ul>
+        </div>
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+            <p>Data Source: Prologis Q4 2025 Earnings Release (January 21, 2026) | Student ID: 19 | Board/Strategic Lens</p>
+        </footer>
+    </div>
+
+    <script>
+        // Chart.js Configuration
+        Chart.defaults.color = '#9ca3bc';
+        Chart.defaults.borderColor = '#2a3350';
+        Chart.defaults.font.family = "'DM Sans', sans-serif";
+
+        // Core FFO Chart
+        const ffoCtx = document.getElementById('ffoChart').getContext('2d');
+        new Chart(ffoCtx, {
+            type: 'line',
+            data: {
+                labels: ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024', 'Q1 2025', 'Q2 2025', 'Q3 2025', 'Q4 2025'],
+                datasets: [{
+                    label: 'Core FFO per Share',
+                    data: [1.37, 1.41, 1.44, 1.50, 1.43, 1.45, 1.49, 1.44],
+                    borderColor: '#d4a574',
+                    backgroundColor: 'rgba(212, 165, 116, 0.1)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    pointBackgroundColor: '#d4a574',
+                    pointBorderColor: '#0a0e1a',
+                    pointBorderWidth: 2,
+                    pointHoverBackgroundColor: '#f7931e',
+                    segment: {
+                        borderColor: ctx => {
+                            const index = ctx.p0DataIndex;
+                            return index === 7 ? '#ef4444' : '#d4a574';
+                        }
+                    }
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1f35',
+                        borderColor: '#d4a574',
+                        borderWidth: 1,
+                        padding: 12,
+                        bodyFont: {
+                            size: 14
+                        },
+                        callbacks: {
+                            label: function(context) {
+                                return '$' + context.parsed.y.toFixed(2) + ' per share';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 1.30,
+                        max: 1.55,
+                        grid: {
+                            color: '#2a3350',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toFixed(2);
+                            }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                animation: {
+                    duration: 2000,
+                    easing: 'easeInOutQuart'
+                }
+            }
+        });
+
+        // Occupancy Chart
+        const occupancyCtx = document.getElementById('occupancyChart').getContext('2d');
+        new Chart(occupancyCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024', 'Q1 2025', 'Q2 2025', 'Q3 2025', 'Q4 2025'],
+                datasets: [{
+                    label: 'Occupancy Rate',
+                    data: [96.2, 96.5, 96.1, 95.9, 95.2, 95.1, 95.3, 95.8],
+                    backgroundColor: ctx => {
+                        const value = ctx.parsed.y;
+                        if (value >= 96.0) return 'rgba(16, 185, 129, 0.8)';
+                        if (value >= 95.5) return 'rgba(212, 165, 116, 0.8)';
+                        return 'rgba(247, 147, 30, 0.8)';
+                    },
+                    borderColor: ctx => {
+                        const value = ctx.parsed.y;
+                        if (value >= 96.0) return '#10b981';
+                        if (value >= 95.5) return '#d4a574';
+                        return '#f7931e';
+                    },
+                    borderWidth: 2,
+                    borderRadius: 6,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1f35',
+                        borderColor: '#d4a574',
+                        borderWidth: 1,
+                        padding: 12,
+                        bodyFont: {
+                            size: 14
+                        },
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y.toFixed(1) + '%';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 94.5,
+                        max: 97.0,
+                        grid: {
+                            color: '#2a3350',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return value.toFixed(1) + '%';
+                            }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                animation: {
+                    duration: 2000,
+                    easing: 'easeInOutQuart',
+                    delay: (context) => {
+                        return context.dataIndex * 100;
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
